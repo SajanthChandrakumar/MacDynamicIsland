@@ -1757,6 +1757,8 @@ struct AccentCircleButton: View {
 }
 
 struct Shortcuts: View {
+    @Default(.boringShelf) private var shelfEnabled
+
     var body: some View {
         Form {
             Section {
@@ -1773,6 +1775,14 @@ struct Shortcuts: View {
             }
             Section {
                 KeyboardShortcuts.Recorder("Toggle Notch Open:", name: .toggleNotchOpen)
+            }
+            Section {
+                KeyboardShortcuts.Recorder("Add Clipboard to Shelf:", name: .captureClipboard)
+                    .disabled(!shelfEnabled)
+            } header: {
+                Text("Shelf")
+            } footer: {
+                Text("Copy text or a web link, then use this shortcut to add it to Shelf.")
             }
         }
         .accentColor(.effectiveAccent)

@@ -11,11 +11,16 @@ import AppKit
 final class ShelfStateViewModel: ObservableObject {
     static let shared = ShelfStateViewModel()
 
-    @Published private(set) var items: [ShelfItem] = [] {
-        didSet { ShelfPersistenceService.shared.save(items) }
+    @Published private(set) var items: [ShelfItem] {
+        didSet { lastSaveSucceeded = persistence.save(items) }
     }
 
     @Published var isLoading: Bool = false
+    @Published private(set) var clipboardCaptureResult: ClipboardCaptureResult?
+
+    private let persistence: ShelfPersistenceService
+    private var lastSaveSucceeded = true
+    private var clipboardFeedbackTask: Task<Void, Never>?
 
     var isEmpty: Bool { items.isEmpty }
 
@@ -23,8 +28,37 @@ final class ShelfStateViewModel: ObservableObject {
     private var pendingBookmarkUpdates: [ShelfItem.ID: Data] = [:]
     private var updateTask: Task<Void, Never>?
 
-    private init() {
-        items = ShelfPersistenceService.shared.load()
+    init(persistence: ShelfPersistenceService = .shared) {
+        self.persistence = persistence
+        items = persistence.load()
+    }
+
+    deinit {
+        clipboardFeedbackTask?.cancel()
+    }
+
+    @discardableResult
+    func captureClipboard(from pasteboard: NSPasteboard = .general) -> ClipboardCaptureResult {
+        let result: ClipboardCaptureResult
+        do {
+            let item = try ShelfClipboardReader.read(from: pasteboard)
+            let alreadyPresent = items.contains { $0.identityKey == item.identityKey }
+            add([item])
+            result = lastSaveSucceeded ? (alreadyPresent ? .alreadyPresent : .saved) : .saveFailed
+        } catch ShelfClipboardReader.ReadError.protectedContent {
+            result = .protectedContent
+        } catch {
+            result = .unsupported
+        }
+        clipboardFeedbackTask?.cancel()
+        clipboardCaptureResult = result
+        clipboardFeedbackTask = Task { @MainActor [weak self] in
+            do {
+                try await Task.sleep(for: .seconds(3))
+                self?.clipboardCaptureResult = nil
+            } catch { }
+        }
+        return result
     }
 
 
@@ -89,24 +123,20 @@ final class ShelfStateViewModel: ObservableObject {
         }
     }
 
-    func cleanupInvalidItems() {
-        Task { [weak self] in
-            guard let self else { return }
-            var keep: [ShelfItem] = []
-            for item in self.items {
-                switch item.kind {
-                case .file(let data):
-                    let bookmark = Bookmark(data: data)
-                    if await bookmark.validate() {
-                        keep.append(item)
-                    } else {
-                        item.cleanupStoredData()
-                    }
-                default:
-                    keep.append(item)
-                }
+    func cleanupInvalidItems() async {
+        var invalid: [ShelfItem] = []
+        for item in items {
+            guard !Task.isCancelled else { return }
+            if case .file(let data) = item.kind, !(await Bookmark(data: data).validate()) {
+                invalid.append(item)
             }
-            await MainActor.run { self.items = keep }
+        }
+        guard !Task.isCancelled, !invalid.isEmpty else { return }
+        // Remove only entries that are still unchanged after validation suspended.
+        items.removeAll { item in
+            guard invalid.contains(item) else { return false }
+            item.cleanupStoredData()
+            return true
         }
     }
 

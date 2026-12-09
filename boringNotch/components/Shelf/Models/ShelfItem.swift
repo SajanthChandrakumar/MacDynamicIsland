@@ -59,6 +59,14 @@ struct ShelfItem: Identifiable, Codable, Equatable, Sendable {
         self.isTemporary = isTemporary
     }
     
+    var clipboardText: String? {
+        switch kind {
+        case .text(let string): return string
+        case .link(let url): return url.absoluteString
+        case .file: return nil
+        }
+    }
+
     var displayName: String {
         switch kind {
         case .file(let bookmarkData):

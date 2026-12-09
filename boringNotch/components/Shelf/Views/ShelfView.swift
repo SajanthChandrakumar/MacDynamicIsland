@@ -70,6 +70,19 @@ struct ShelfView: View {
                 content
                     .padding()
             }
+            .overlay(alignment: .top) {
+                if let result = tvm.clipboardCaptureResult {
+                    Text(result.message)
+                        .font(.caption)
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.black.opacity(0.9), in: RoundedRectangle(cornerRadius: 8))
+                        .padding(6)
+                        .allowsHitTesting(false)
+                }
+            }
             .transaction { transaction in
                 transaction.animation = vm.animation
             }
@@ -108,8 +121,8 @@ struct ShelfView: View {
                 }
             }
         }
-        .onAppear {
-            ShelfStateViewModel.shared.cleanupInvalidItems()
+        .task {
+            await tvm.cleanupInvalidItems()
         }
     }
 }

@@ -18,12 +18,15 @@ final class ShelfPersistenceService {
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
-    private init() {
+    private convenience init() {
         let fm = FileManager.default
         let support = try? fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
         let dir = (support ?? fm.temporaryDirectory).appendingPathComponent("boringNotch", isDirectory: true).appendingPathComponent("Shelf", isDirectory: true)
-        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
-        fileURL = dir.appendingPathComponent("items.json")
+        self.init(fileURL: dir.appendingPathComponent("items.json"))
+    }
+
+    init(fileURL: URL) {
+        self.fileURL = fileURL
         encoder.outputFormatting = [.prettyPrinted]
         decoder.dateDecodingStrategy = .iso8601
         encoder.dateEncodingStrategy = .iso8601
@@ -70,12 +73,16 @@ final class ShelfPersistenceService {
         }
     }
 
-    func save(_ items: [ShelfItem]) {
+    @discardableResult
+    func save(_ items: [ShelfItem]) -> Bool {
         do {
             let data = try encoder.encode(items)
+            try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: fileURL, options: Data.WritingOptions.atomic)
+            return true
         } catch {
             print("Failed to save shelf items: \(error.localizedDescription)")
+            return false
         }
     }
 }

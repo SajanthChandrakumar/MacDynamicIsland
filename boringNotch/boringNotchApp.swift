@@ -377,20 +377,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             Task { [weak self] in
                 guard let self = self else { return }
 
-                let mouseLocation = NSEvent.mouseLocation
-
-                var viewModel = self.vm
-
-                if Defaults[.showOnAllDisplays] {
-                    for screen in NSScreen.screens {
-                        if screen.frame.contains(mouseLocation) {
-                            if let uuid = screen.displayUUID, let screenViewModel = self.viewModels[uuid] {
-                                viewModel = screenViewModel
-                                break
-                            }
-                        }
-                    }
-                }
+                let viewModel = self.shortcutViewModel()
 
                 self.closeNotchTask?.cancel()
                 self.closeNotchTask = nil
@@ -401,20 +388,26 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                         viewModel.open()
                     }
 
-                    let task = Task { [weak viewModel] in
-                        do {
-                            try await Task.sleep(for: .seconds(3))
-                            await MainActor.run {
-                                viewModel?.close()
-                            }
-                        } catch { }
-                    }
-                    self.closeNotchTask = task
+                    self.scheduleShortcutClose(for: viewModel)
                 case .open:
                     await MainActor.run {
                         viewModel.close()
                     }
                 }
+            }
+        }
+
+        KeyboardShortcuts.onKeyDown(for: .captureClipboard) { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, !self.isScreenLocked, Defaults[.boringShelf] else { return }
+                ShelfStateViewModel.shared.captureClipboard()
+                self.closeNotchTask?.cancel()
+                self.closeNotchTask = nil
+                let viewModel = self.shortcutViewModel()
+                viewModel.endFocusInteraction(retryClose: false)
+                self.coordinator.currentView = .shelf
+                viewModel.open()
+                self.scheduleShortcutClose(for: viewModel)
             }
         }
 
@@ -444,6 +437,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         previousScreens = NSScreen.screens
+    }
+
+    private func shortcutViewModel() -> BoringViewModel {
+        if Defaults[.showOnAllDisplays],
+           let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }),
+           let uuid = screen.displayUUID, let viewModel = viewModels[uuid] {
+            return viewModel
+        }
+        return vm
+    }
+
+    private func scheduleShortcutClose(for viewModel: BoringViewModel) {
+        closeNotchTask = Task { @MainActor [weak viewModel] in
+            do {
+                try await Task.sleep(for: .seconds(3))
+                guard let viewModel, !viewModel.isMouseHovering(),
+                      !viewModel.isFocusInteracting, !viewModel.isBatteryPopoverActive,
+                      !SharingStateManager.shared.preventNotchClose else { return }
+                viewModel.close()
+            } catch { }
+        }
     }
 
     func playWelcomeSound() {

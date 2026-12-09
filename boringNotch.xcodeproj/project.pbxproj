@@ -151,6 +151,17 @@
 		B1F747F92EC7E94000F841DB /* LottieView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F747F82EC7E94000F841DB /* LottieView.swift */; };
 		B1FEB4992C7686630066EBBC /* PanGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1FEB4982C7686630066EBBC /* PanGesture.swift */; };
 		F38DE6482D8243E7008B5C6D /* BatteryActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38DE6472D8243E2008B5C6D /* BatteryActivityManager.swift */; };
+		D733CED3BFA944EDBE9D3762 /* ShelfItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABB72E80E27000EC13B2 /* ShelfItem.swift */; };
+		CB266C41695949D7AF9452F5 /* Bookmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118EBE2C2E97165600D54B5A /* Bookmark.swift */; };
+		636A2E3FE97A404A815EA1F6 /* ShelfStateViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118EBE3A2E9720C500D54B5A /* ShelfStateViewModel.swift */; };
+		E20E8D9FB80B4298906BF8DB /* ShelfPersistenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABBE2E80E27000EC13B2 /* ShelfPersistenceService.swift */; };
+		1A5065FE181B4586ADF617D2 /* ShelfDropService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1113ABBD2E80E27000EC13B2 /* ShelfDropService.swift */; };
+		1BE1B26B34C245CCA0EB994F /* TemporaryFileStorageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 110029262E84FD4C00035A57 /* TemporaryFileStorageService.swift */; };
+		950C24BDC50E4EFAA16D5983 /* NSItemProvider+LoadHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1100290B2E847E2800035A57 /* NSItemProvider+LoadHelpers.swift */; };
+		50E998D50B2141BFBB5D9854 /* URL+SecurityScoped.swift in Sources */ = {isa = PBXBuildFile; fileRef = 118EBE302E9717DB00D54B5A /* URL+SecurityScoped.swift */; };
+		FDA43F5E6E4241749C9D5ABB /* ShelfClipboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4041A66CAB99444FB864253E /* ShelfClipboardTests.swift */; };
+		848E7B1E7B4F4747B5E88A79 /* ShelfClipboardReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12852977BD22407CB6312390 /* ShelfClipboardReader.swift */; };
+		8044555EA317417E92F25E69 /* ShelfClipboardReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12852977BD22407CB6312390 /* ShelfClipboardReader.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -324,6 +335,8 @@
 		F0C057A10000000000000005 /* FocusSessionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FocusSessionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F0C057A10000000000000014 /* FocusTaskReminderMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusTaskReminderMapping.swift; sourceTree = "<group>"; };
 		F0C057A10000000000000015 /* EventKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = EventKit.framework; path = System/Library/Frameworks/EventKit.framework; sourceTree = SDKROOT; };
+		4041A66CAB99444FB864253E /* ShelfClipboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfClipboardTests.swift; sourceTree = "<group>"; };
+		12852977BD22407CB6312390 /* ShelfClipboardReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShelfClipboardReader.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -400,6 +413,7 @@
 				1113ABBA2E80E27000EC13B2 /* QuickLookService.swift */,
 				1113ABBC2E80E27000EC13B2 /* ShelfActionService.swift */,
 				1113ABBD2E80E27000EC13B2 /* ShelfDropService.swift */,
+				12852977BD22407CB6312390 /* ShelfClipboardReader.swift */,
 				1113ABBE2E80E27000EC13B2 /* ShelfPersistenceService.swift */,
 			);
 			path = Services;
@@ -558,6 +572,7 @@
 		F0C057A10000000000000003 /* boringNotchTests */ = {
 			isa = PBXGroup;
 			children = (
+				4041A66CAB99444FB864253E /* ShelfClipboardTests.swift */,
 				F0C057A10000000000000004 /* FocusSessionTests.swift */,
 			);
 			path = boringNotchTests;
@@ -1021,6 +1036,7 @@
 				B1C974342C642B6D0000E707 /* MarqueeTextView.swift in Sources */,
 				14288DE82C6E01C800B9F80C /* ProgressIndicator.swift in Sources */,
 				1113ABC52E80E27000EC13B2 /* ShelfItemView.swift in Sources */,
+				848E7B1E7B4F4747B5E88A79 /* ShelfClipboardReader.swift in Sources */,
 				1113ABC62E80E27000EC13B2 /* ShelfPersistenceService.swift in Sources */,
 				1113ABC82E80E27000EC13B2 /* ShelfItem.swift in Sources */,
 				1113ABCA2E80E27000EC13B2 /* ShelfSelectionModel.swift in Sources */,
@@ -1109,6 +1125,16 @@
 			files = (
 				F0C057A1000000000000000F /* FocusSession.swift in Sources */,
 				F0C057A10000000000000012 /* FocusTaskReminderMapping.swift in Sources */,
+				D733CED3BFA944EDBE9D3762 /* ShelfItem.swift in Sources */,
+				CB266C41695949D7AF9452F5 /* Bookmark.swift in Sources */,
+				636A2E3FE97A404A815EA1F6 /* ShelfStateViewModel.swift in Sources */,
+				E20E8D9FB80B4298906BF8DB /* ShelfPersistenceService.swift in Sources */,
+				1A5065FE181B4586ADF617D2 /* ShelfDropService.swift in Sources */,
+				1BE1B26B34C245CCA0EB994F /* TemporaryFileStorageService.swift in Sources */,
+				950C24BDC50E4EFAA16D5983 /* NSItemProvider+LoadHelpers.swift in Sources */,
+				50E998D50B2141BFBB5D9854 /* URL+SecurityScoped.swift in Sources */,
+				FDA43F5E6E4241749C9D5ABB /* ShelfClipboardTests.swift in Sources */,
+				8044555EA317417E92F25E69 /* ShelfClipboardReader.swift in Sources */,
 				F0C057A1000000000000000D /* FocusSessionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

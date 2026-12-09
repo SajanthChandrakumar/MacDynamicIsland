@@ -533,7 +533,7 @@ final class ShelfItemViewModel: ObservableObject {
                         // Write to pasteboard
                         pb.writeObjects(fileURLs as [NSURL])
                     } else {
-                        let strings = selected.map { $0.displayName }
+                        let strings = selected.compactMap(\.clipboardText)
                         if !strings.isEmpty {
                             pb.setString(strings.joined(separator: "\n"), forType: .string)
                         }
